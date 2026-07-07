@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zumba with Anar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FBF3E7;
+  --surface:#FFFFFF;
+  --accent-yellow:#FFE29A;
+  --accent-pink:#FFC9DE;
+  --accent-lime:#DFF2AC;
+  --accent-turquoise:#BCEFE6;
+  --pink-strong:#FF5C93;
+  --pink-strong-2:#FF8FB4;
+  --lime-strong:#7CB518;
+  --turquoise-strong:#1FAE9A;
+  --text:#2E2A25;
+  --text-muted:#8A8175;
+  --border:#EFE1CC;
+  --radius-lg:22px;
+  --radius-md:14px;
+  --radius-sm:10px;
+  --shadow:0 8px 24px rgba(70,45,10,0.08);
+  --success:#3FA34D;
+  --danger:#E1543F;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--cream);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+}
+h1,h2,h3,.brand-title{font-family:'Unbounded',sans-serif;}
+button, input, select, textarea{font-family:'Inter',sans-serif;}
+
+.topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;
+  padding:16px 28px;
+  background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand img#logo{width:42px;height:42px;border-radius:12px;object-fit:cover;}
+.logo-fallback{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,var(--pink-strong),var(--accent-yellow));
+  align-items:center;justify-content:center;font-size:22px;
+}
+.brand-title{font-size:19px;font-weight:700;margin:0;}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;}
+.tab{
+  border:none;background:transparent;padding:10px 16px;border-radius:999px;
+  font-weight:600;font-size:14px;color:var(--text-muted);cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.tab:hover{background:var(--accent-yellow);color:var(--text);}
+.tab.active{background:var(--pink-strong);color:#fff;}
+
+main{padding:24px 28px 60px;max-width:1100px;margin:0 auto;}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 16px;flex-wrap:wrap;}
+.section-header h2{margin:0;font-size:20px;}
+
+.card{background:var(--surface);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow);margin-bottom:24px;}
+.card h2{margin-top:0;font-size:18px;}
+
+.cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px;}
+.cards-grid-3{grid-template-columns:repeat(3,1fr);}
+.stat-card{padding:22px;border-radius:var(--radius-lg);box-shadow:var(--shadow);}
+.stat-value{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:700;line-height:1.2;}
+.stat-label{margin-top:6px;font-size:13px;color:var(--text-muted);font-weight:500;}
+.bg-yellow{background:var(--accent-yellow);}
+.bg-pink{background:var(--accent-pink);}
+.bg-lime{background:var(--accent-lime);}
+.bg-turquoise{background:var(--accent-turquoise);}
+
+.btn{
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;
+  transition:transform .1s, box-shadow .15s; text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+}
+.btn:hover{box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.btn:active{transform:scale(0.97);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-primary{background:var(--pink-strong);border-color:var(--pink-strong);color:#fff;}
+.btn-danger{background:#fff;border-color:var(--danger);color:var(--danger);}
+.btn-wa{background:#25D366;border-color:#25D366;color:#fff;}
+.btn[disabled]{opacity:0.45;cursor:not-allowed;}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;}
+
+.pill{display:inline-flex;align-items:center;justify-content:center;min-width:26px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12.5px;}
+.pill-ok{background:#DFF3D8;color:#256B2E;}
+.pill-low{background:#FFF0BE;color:#7A5B00;}
+.pill-out{background:#FCD6D2;color:#9A2E20;}
+
+.table-wrap{overflow-x:auto;}
+.data-table{width:100%;border-collapse:collapse;font-size:14px;}
+.data-table th{text-align:left;color:var(--text-muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;padding:8px 10px;border-bottom:1px solid var(--border);}
+.data-table td{padding:10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.muted{color:var(--text-muted);}
+
+.empty-state{padding:32px 8px;text-align:center;}
+.empty-title{font-family:'Unbounded',sans-serif;font-size:16px;margin-bottom:6px;}
+.empty-sub{color:var(--text-muted);font-size:14px;margin-bottom:16px;}
+
+.form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.form-row label{font-size:13px;font-weight:600;color:var(--text-muted);}
+.form-row input, .form-row select, .form-row textarea{
+  border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-size:14px;background:var(--cream);color:var(--text);
+}
+.form-row textarea{resize:vertical;}
+.date-input{border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;font-size:14px;background:var(--surface);}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(30,20,10,0.35);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;}
+.modal{background:#fff;border-radius:var(--radius-lg);padding:26px;width:min(440px,100%);max-height:88vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,0.2);}
+.modal h2{margin-top:0;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+
+.toast-root{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:2000;}
+.toast{background:var(--text);color:#fff;padding:10px 18px;border-radius:10px;font-size:13.5px;opacity:0;transform:translateY(10px);transition:opacity .25s, transform .25s;box-shadow:var(--shadow);}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast-error{background:var(--danger);}
+
+.attendance-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;}
+.attendance-item{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap;}
+.attendance-item:last-child{border-bottom:none;}
+.checkbox-row{display:flex;align-items:center;gap:10px;cursor:pointer;}
+.checkbox-row input{width:18px;height:18px;accent-color:var(--pink-strong);}
+.attendance-name{font-weight:600;}
+.attendance-remaining{font-size:13px;color:var(--text-muted);display:flex;align-items:center;gap:6px;}
+
+.notif-types{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.chip{border:1px solid var(--border);background:var(--cream);padding:8px 14px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;color:var(--text-muted);}
+.chip.active{background:var(--turquoise-strong);border-color:var(--turquoise-strong);color:#fff;}
+
+.notif-preview{background:var(--cream);border-radius:var(--radius-md);padding:14px 16px;margin:6px 0 14px;font-size:14px;line-height:1.5;}
+.notif-preview-label{font-size:12px;color:var(--text-muted);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em;}
+.notif-actions{display:flex;justify-content:flex-end;}
+
+.recipients-list{list-style:none;margin:0;padding:0;}
+.recipient-row{display:flex;align-items:center;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--border);gap:10px;}
+.recipient-row:last-child{border-bottom:none;}
+
+.bar-chart{display:flex;align-items:flex-end;gap:14px;height:220px;padding-top:16px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;}
+.bar-value{font-size:11px;color:var(--text-muted);margin-bottom:6px;white-space:nowrap;}
+.bar{width:100%;max-width:44px;background:linear-gradient(180deg,var(--turquoise-strong),var(--accent-turquoise));border-radius:8px 8px 2px 2px;min-height:4px;}
+.bar-label{margin-top:8px;font-size:12.5px;color:var(--text-muted);font-weight:600;}
+
+.top-list{list-style:none;margin:0;padding:0;}
+.top-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.top-name{width:130px;flex-shrink:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.top-bar-track{flex:1;background:var(--border);height:10px;border-radius:6px;overflow:hidden;}
+.top-bar-fill{height:100%;background:linear-gradient(90deg,var(--pink-strong),var(--lime-strong));border-radius:6px;}
+.top-count{width:24px;text-align:right;font-size:13px;color:var(--text-muted);font-weight:600;}
+
+@media (max-width:900px){
+  .cards-grid{grid-template-columns:repeat(2,1fr);}
+  .cards-grid-3{grid-template-columns:repeat(2,1fr);}
+  main{padding:18px 16px 50px;}
+  .topbar{padding:14px 16px;}
+}
+@media (max-width:560px){
+  .cards-grid, .cards-grid-3{grid-template-columns:1fr;}
+  .top-name{width:90px;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img id="logo" src="logo.png" alt="Zumba with Anar">
+    <span id="logo-fallback" class="logo-fallback" style="display:none;">💃</span>
+    <h1 class="brand-title">Zumba with Anar</h1>
+  </div>
+  <nav class="tabs" id="nav"></nav>
+</header>
+<main id="content"></main>
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-root"></div>
+
+<script>
+'use strict';
+
+/* ---------- Хранилище (персистентное, не localStorage/sessionStorage) ---------- */
+const STORAGE_KEY = 'zumba_data_v1';
+const DB_NAME = 'zumba_storage_db';
+const STORE_NAME = 'kv';
+
+function openIdb(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded = ()=>{ req.result.createObjectStore(STORE_NAME); };
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+
+const storage = {
+  async getItem(key){
+    if(window.claude && typeof window.claude.getStorage === 'function'){
+      return window.claude.getStorage(key);
+    }
+    const db = await openIdb();
+    return new Promise((resolve,reject)=>{
+      const tx = db.transaction(STORE_NAME,'readonly');
+      const req = tx.objectStore(STORE_NAME).get(key);
+      req.onsuccess = ()=>resolve(req.result ?? null);
+      req.onerror = ()=>reject(req.error);
+    });
+  },
+  async setItem(key,value){
+    if(window.claude && typeof window.claude.setStorage === 'function'){
+      return window.claude.setStorage(key,value);
+    }
+    const db = await openIdb();
+    return new Promise((resolve,reject)=>{
+      const tx = db.transaction(STORE_NAME,'readwrite');
+      tx.objectStore(STORE_NAME).put(value,key);
+      tx.oncomplete = ()=>resolve();
+      tx.onerror = ()=>reject(tx.error);
+    });
+  }
+};
+
+/* ---------- Состояние ---------- */
+let data = { participants:[], payments:[], attendance:[] };
+let currentTab = 'dashboard';
+let selectedDate = todayISO();
+let notifState = { type:'cancel', date: todayISO(), reason:'', oldDate: todayISO(), newDate: todayISO(), reasonReschedule:'', customText:'' };
+let lastGenericText = '';
+let saveTimer = null;
+
+const TABS = [
+  {key:'dashboard', label:'Обзор'},
+  {key:'participants', label:'Участники'},
+  {key:'attendance', label:'Посещение'},
+  {key:'payments', label:'Оплата'},
+  {key:'notifications', label:'Уведомления'},
+  {key:'stats', label:'Статистика'}
+];
+
+const MONTHS_GENITIVE = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_SHORT = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+
+/* ---------- Утилиты ---------- */
+function todayISO(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function money(n){ return `${Number(n||0).toLocaleString('ru-RU')} ₸`; }
+function formatDateHuman(iso){
+  if(!iso) return '';
+  const [y,m,d] = iso.split('-').map(Number);
+  if(!y || !m || !d) return iso;
+  return `${d} ${MONTHS_GENITIVE[m-1]} ${y}`;
+}
+function currentMonthKey(){ return todayISO().slice(0,7); }
+function daysSince(iso){
+  const d1 = new Date(iso+'T00:00:00');
+  const d2 = new Date(todayISO()+'T00:00:00');
+  return Math.floor((d2-d1)/86400000);
+}
+function waLink(phone, text){
+  const digits = String(phone||'').replace(/\D/g,'');
+  if(!digits) return null;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+function pill(remaining){
+  const status = statusOf(remaining);
+  return `<span class="pill pill-${status}">${remaining}</span>`;
+}
+function emptyState(title, subtitle, actionHtml){
+  return `<div class="empty-state"><div class="empty-title">${esc(title)}</div><div class="empty-sub">${esc(subtitle)}</div>${actionHtml||''}</div>`;
+}
+
+/* ---------- Бизнес-логика (раздел 6 PRD) ---------- */
+function totalSessions(participantId){
+  return data.payments.filter(p=>p.participantId===participantId).reduce((s,p)=>s+Number(p.sessions),0);
+}
+function attendedCount(participantId){
+  return data.attendance.filter(a=>a.participantId===participantId).length;
+}
+function remainingOf(participantId){
+  return totalSessions(participantId) - attendedCount(participantId);
+}
+function statusOf(remaining){
+  if(remaining>2) return 'ok';
+  if(remaining>=1) return 'low';
+  return 'out';
+}
+function lastPaymentOf(participantId){
+  const list = data.payments.filter(p=>p.participantId===participantId).sort((a,b)=>b.date.localeCompare(a.date));
+  return list[0] || null;
+}
+function needsReminder(participant){
+  const remaining = remainingOf(participant.id);
+  const last = lastPaymentOf(participant.id);
+  if(remaining<=2) return true;
+  if(!last) return true;
+  if(daysSince(last.date)>35) return true;
+  return false;
+}
+function incomeForMonth(mk){
+  return data.payments.filter(p=>p.date.startsWith(mk)).reduce((s,p)=>s+Number(p.amount),0);
+}
+function attendanceForMonth(mk){
+  return data.attendance.filter(a=>a.date.startsWith(mk)).length;
+}
+function activeParticipantsForMonth(mk){
+  return new Set(data.attendance.filter(a=>a.date.startsWith(mk)).map(a=>a.participantId)).size;
+}
+function last6Months(){
+  const arr = [];
+  const now = new Date();
+  for(let i=5;i>=0;i--){
+    const dt = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    const mk = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;
+    arr.push({key:mk, monthIdx:dt.getMonth()});
+  }
+  return arr;
+}
+function topAttendance(limit){
+  return data.participants
+    .map(p=>({p,count:attendedCount(p.id)}))
+    .sort((a,b)=>b.count-a.count)
+    .slice(0,limit);
+}
+
+/* ---------- Шаблоны сообщений ---------- */
+function buildMessage(type, ctx, name){
+  const greeting = name ? `Здравствуйте, ${name}!` : 'Здравствуйте!';
+  ctx = ctx || {};
+  switch(type){
+    case 'cancel': {
+      const reasonPart = ctx.reason ? ` по причине: ${ctx.reason}` : '';
+      return `${greeting} Занятие Zumba, запланированное на ${formatDateHuman(ctx.date)}, отменяется${reasonPart}. Приносим извинения за неудобства!`;
+    }
+    case 'reschedule': {
+      const reasonPart = ctx.reason ? ` (причина: ${ctx.reason})` : '';
+      return `${greeting} Занятие Zumba, запланированное на ${formatDateHuman(ctx.oldDate)}, переносится на ${formatDateHuman(ctx.newDate)}${reasonPart}. До встречи на тренировке!`;
+    }
+    case 'reminder': {
+      if(!ctx.participant){
+        return `${greeting} Напоминаем: пожалуйста, проверьте остаток занятий и при необходимости продлите абонемент Zumba 💛`;
+      }
+      const remaining = remainingOf(ctx.participant.id);
+      const last = lastPaymentOf(ctx.participant.id);
+      const lastInfo = last ? ` (последняя оплата: ${formatDateHuman(last.date)})` : ' (оплат ещё не было)';
+      return `${greeting} Напоминаем: у вас осталось ${remaining} занятий${lastInfo}. Пожалуйста, продлите абонемент, чтобы не пропустить тренировки Zumba 💛`;
+    }
+    case 'custom':
+      return `${greeting}\n${ctx.text || ''}`;
+  }
+  return '';
+}
+function getRecipients(type){
+  if(type==='reminder') return data.participants.filter(needsReminder);
+  return data.participants;
+}
+function getCtxFor(type){
+  if(type==='cancel') return {date:notifState.date, reason:notifState.reason};
+  if(type==='reschedule') return {oldDate:notifState.oldDate, newDate:notifState.newDate, reason:notifState.reasonReschedule};
+  if(type==='custom') return {text:notifState.customText};
+  return {};
+}
+
+/* ---------- Персистентность ---------- */
+async function loadData(){
+  try{
+    const raw = await storage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      data.participants = Array.isArray(parsed.participants) ? parsed.participants : [];
+      data.payments = Array.isArray(parsed.payments) ? parsed.payments : [];
+      data.attendance = Array.isArray(parsed.attendance) ? parsed.attendance : [];
+    }
+  }catch(e){
+    showToast('Ошибка загрузки данных', 'error');
+  }
+  render();
+}
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveData, 150);
+}
+async function saveData(){
+  try{
+    await storage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){
+    showToast('Ошибка сохранения данных', 'error');
+  }
+}
+
+/* ---------- Toasts ---------- */
+function showToast(message, type){
+  const root = document.getElementById('toast-root');
+  const toast = document.createElement('div');
+  toast.className = `toast${type==='error' ? ' toast-error' : ''}`;
+  toast.textContent = message;
+  root.appendChild(toast);
+  requestAnimationFrame(()=>toast.classList.add('show'));
+  setTimeout(()=>{
+    toast.classList.remove('show');
+    setTimeout(()=>toast.remove(), 300);
+  }, 2500);
+}
+
+/* ---------- Модальные окна ---------- */
+function closeModal(){
+  document.getElementById('modal-root').innerHTML = '';
+}
+function openParticipantModal(existing){
+  const isEdit = !!existing;
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal">
+        <h2>${isEdit ? 'Изменить участника' : 'Добавить участника'}</h2>
+        <form id="participant-form">
+          <div class="form-row"><label>Имя *</label><input type="text" id="p-name" required value="${isEdit ? esc(existing.name) : ''}"></div>
+          <div class="form-row"><label>Телефон</label><input type="text" id="p-phone" placeholder="+7 7XX XXX XX XX" value="${isEdit ? esc(existing.phone||'') : ''}"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn" data-action="close-modal">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-overlay').addEventListener('click', e=>{
+    if(e.target.id==='modal-overlay') closeModal();
+  });
+  document.getElementById('participant-form').addEventListener('submit', e=>{
+    e.preventDefault();
+    const name = document.getElementById('p-name').value.trim();
+    const phone = document.getElementById('p-phone').value.trim();
+    if(!name) return;
+    if(isEdit){
+      existing.name = name;
+      existing.phone = phone;
+      showToast('Участник обновлён');
+    }else{
+      data.participants.push({id:uid(), name, phone, createdAt: todayISO()});
+      showToast('Участник добавлен');
+    }
+    closeModal();
+    scheduleSave();
+    render();
+  });
+}
+function openPaymentModal(prefillParticipantId){
+  const root = document.getElementById('modal-root');
+  const options = [...data.participants].sort((a,b)=>a.name.localeCompare(b.name,'ru'))
+    .map(p=>`<option value="${p.id}" ${p.id===prefillParticipantId?'selected':''}>${esc(p.name)}</option>`).join('');
+  root.innerHTML = `
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal">
+        <h2>Новая оплата</h2>
+        <form id="payment-form">
+          <div class="form-row"><label>Участник *</label><select id="pay-participant" required>${options}</select></div>
+          <div class="form-row"><label>Количество занятий *</label><input type="number" id="pay-sessions" min="1" step="1" required value="1"></div>
+          <div class="form-row"><label>Сумма (₸) *</label><input type="number" id="pay-amount" min="1" step="1" required></div>
+          <div class="form-row"><label>Дата оплаты</label><input type="date" id="pay-date" value="${todayISO()}"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn" data-action="close-modal">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-overlay').addEventListener('click', e=>{
+    if(e.target.id==='modal-overlay') closeModal();
+  });
+  document.getElementById('payment-form').addEventListener('submit', e=>{
+    e.preventDefault();
+    const participantId = document.getElementById('pay-participant').value;
+    const sessions = Number(document.getElementById('pay-sessions').value);
+    const amount = Number(document.getElementById('pay-amount').value);
+    const date = document.getElementById('pay-date').value || todayISO();
+    if(!participantId || !(sessions>0) || !(amount>0)){
+      showToast('Проверьте поля формы', 'error');
+      return;
+    }
+    data.payments.push({id:uid(), participantId, sessions, amount, date});
+    showToast('Оплата записана');
+    closeModal();
+    scheduleSave();
+    render();
+  });
+}
+
+/* ---------- Действия ---------- */
+function deleteParticipant(id){
+  const p = data.participants.find(x=>x.id===id);
+  if(!p) return;
+  if(!confirm(`Удалить участника "${p.name}"? Будут удалены все его оплаты и посещения.`)) return;
+  data.participants = data.participants.filter(x=>x.id!==id);
+  data.payments = data.payments.filter(x=>x.participantId!==id);
+  data.attendance = data.attendance.filter(x=>x.participantId!==id);
+  showToast('Участник удалён');
+  scheduleSave();
+  render();
+}
+function deletePayment(id){
+  if(!confirm('Удалить эту оплату?')) return;
+  data.payments = data.payments.filter(x=>x.id!==id);
+  showToast('Оплата удалена');
+  scheduleSave();
+  render();
+}
+function toggleAttendance(participantId){
+  const idx = data.attendance.findIndex(a=>a.participantId===participantId && a.date===selectedDate);
+  if(idx>=0){
+    data.attendance.splice(idx,1);
+  }else{
+    data.attendance.push({id:uid(), participantId, date:selectedDate});
+  }
+  scheduleSave();
+  render();
+}
+function copyGenericText(){
+  if(!lastGenericText) return;
+  navigator.clipboard.writeText(lastGenericText).then(()=>{
+    showToast('Текст скопирован');
+  }).catch(()=>{
+    showToast('Не удалось скопировать', 'error');
+  });
+}
+
+/* ---------- Рендер: навигация ---------- */
+function renderNav(){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = TABS.map(t=>`<button class="tab${t.key===currentTab?' active':''}" data-tab="${t.key}">${t.label}</button>`).join('');
+}
+
+/* ---------- Рендер: Обзор ---------- */
+function renderDashboard(){
+  const mk = currentMonthKey();
+  const totalParticipants = data.participants.length;
+  const income = incomeForMonth(mk);
+  const attendance = attendanceForMonth(mk);
+  const needList = data.participants.filter(needsReminder).sort((a,b)=>remainingOf(a.id)-remainingOf(b.id));
+  return `
+    <div class="cards-grid">
+      <div class="stat-card bg-yellow"><div class="stat-value">${totalParticipants}</div><div class="stat-label">Участников всего</div></div>
+      <div class="stat-card bg-lime"><div class="stat-value">${money(income)}</div><div class="stat-label">Доход за месяц</div></div>
+      <div class="stat-card bg-turquoise"><div class="stat-value">${attendance}</div><div class="stat-label">Посещений за месяц</div></div>
+      <div class="stat-card bg-pink"><div class="stat-value">${needList.length}</div><div class="stat-label">Нужно напомнить об оплате</div></div>
+    </div>
+    <div class="card">
+      <h2>Кому напомнить об оплате</h2>
+      ${needList.length===0 ? emptyState('Все в порядке','Сейчас никому не нужно напоминать об оплате.') : `
+      <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Имя</th><th>Остаток</th><th>Последняя оплата</th><th></th></tr></thead>
+        <tbody>
+          ${needList.map(p=>{
+            const remaining = remainingOf(p.id);
+            const last = lastPaymentOf(p.id);
+            const lastLabel = last ? formatDateHuman(last.date) : 'оплат ещё не было';
+            const link = p.phone ? waLink(p.phone, buildMessage('reminder',{participant:p}, p.name)) : null;
+            return `<tr>
+              <td>${esc(p.name)}</td>
+              <td>${pill(remaining)}</td>
+              <td>${esc(lastLabel)}</td>
+              <td class="row-actions">
+                ${link ? `<a class="btn btn-sm btn-wa" href="${link}" target="_blank" rel="noopener">Напомнить</a>` : `<span class="muted">Нет телефона</span>`}
+                <button class="btn btn-sm" data-action="record-payment" data-id="${p.id}">Записать оплату</button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      </div>`}
+    </div>
+  `;
+}
+
+/* ---------- Рендер: Участники ---------- */
+function renderParticipants(){
+  const list = [...data.participants].sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  return `
+    <div class="section-header">
+      <h2>Участники</h2>
+      <button class="btn btn-primary" data-action="add-participant">+ Добавить участника</button>
+    </div>
+    <div class="card">
+    ${list.length===0 ? emptyState('Пока нет участников','Добавьте первого участника группы, чтобы начать учёт.', '<button class="btn btn-primary" data-action="add-participant">Добавить первого участника</button>') : `
+    <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Имя</th><th>Телефон</th><th>Остаток</th><th>Последняя оплата</th><th></th></tr></thead>
+      <tbody>
+      ${list.map(p=>{
+        const remaining = remainingOf(p.id);
+        const last = lastPaymentOf(p.id);
+        const link = p.phone ? waLink(p.phone, buildMessage('reminder',{participant:p}, p.name)) : null;
+        return `<tr>
+          <td>${esc(p.name)}</td>
+          <td>${p.phone ? esc(p.phone) : '<span class="muted">—</span>'}</td>
+          <td>${pill(remaining)}</td>
+          <td>${last ? esc(formatDateHuman(last.date)) : '<span class="muted">оплат ещё не было</span>'}</td>
+          <td class="row-actions">
+            ${link ? `<a class="btn btn-sm btn-wa" href="${link}" target="_blank" rel="noopener">Напомнить</a>` : ''}
+            <button class="btn btn-sm" data-action="edit-participant" data-id="${p.id}">Изменить</button>
+            <button class="btn btn-sm btn-danger" data-action="delete-participant" data-id="${p.id}">Удалить</button>
+          </td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table>
+    </div>`}
+    </div>
+  `;
+}
+
+/* ---------- Рендер: Посещение ---------- */
+function renderAttendance(){
+  const list = [...data.participants].sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  return `
+    <div class="section-header">
+      <h2>Посещение</h2>
+      <input type="date" id="attendance-date" value="${selectedDate}" class="date-input">
+    </div>
+    <div class="card">
+    ${list.length===0 ? emptyState('Нет участников','Сначала добавьте участников группы.', '<button class="btn btn-primary" data-action="go-to-participants">Перейти к участникам</button>') : `
+    <ul class="attendance-list">
+      ${list.map(p=>{
+        const remaining = remainingOf(p.id);
+        const checked = data.attendance.some(a=>a.participantId===p.id && a.date===selectedDate);
+        return `<li class="attendance-item">
+          <label class="checkbox-row">
+            <input type="checkbox" data-action="toggle-attendance" data-id="${p.id}" ${checked?'checked':''}>
+            <span class="attendance-name">${esc(p.name)}</span>
+          </label>
+          <span class="attendance-remaining">${pill(remaining)} осталось занятий</span>
+        </li>`;
+      }).join('')}
+    </ul>`}
+    </div>
+  `;
+}
+
+/* ---------- Рендер: Оплата ---------- */
+function renderPayments(){
+  const list = [...data.payments].sort((a,b)=>b.date.localeCompare(a.date));
+  return `
+    <div class="section-header">
+      <h2>Оплата</h2>
+      <button class="btn btn-primary" data-action="add-payment">+ Новая оплата</button>
+    </div>
+    <div class="card">
+    ${list.length===0 ? emptyState('Оплат пока не было','Запишите первую оплату участника.', '<button class="btn btn-primary" data-action="add-payment">Записать оплату</button>') : `
+    <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Дата</th><th>Участник</th><th>Занятий</th><th>Сумма</th><th></th></tr></thead>
+      <tbody>
+      ${list.map(pay=>{
+        const participant = data.participants.find(p=>p.id===pay.participantId);
+        return `<tr>
+          <td>${esc(formatDateHuman(pay.date))}</td>
+          <td>${participant ? esc(participant.name) : '<span class="muted">удалён</span>'}</td>
+          <td>${pay.sessions}</td>
+          <td>${money(pay.amount)}</td>
+          <td class="row-actions"><button class="btn btn-sm btn-danger" data-action="delete-payment" data-id="${pay.id}">Удалить</button></td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table>
+    </div>`}
+    </div>
+  `;
+}
+
+/* ---------- Рендер: Уведомления ---------- */
+const NOTIF_TYPE_LABELS = {cancel:'Занятие отменяется', reschedule:'Занятие переносится', reminder:'Напоминание об оплате', custom:'Своё сообщение'};
+
+function renderNotifications(){
+  const type = notifState.type;
+  let fieldsHtml = '';
+  if(type==='cancel'){
+    fieldsHtml = `
+      <div class="form-row"><label>Дата занятия</label><input type="date" id="notif-date" value="${notifState.date}"></div>
+      <div class="form-row"><label>Причина (опционально)</label><input type="text" id="notif-reason" value="${esc(notifState.reason)}" placeholder="например, болезнь инструктора"></div>
+    `;
+  }else if(type==='reschedule'){
+    fieldsHtml = `
+      <div class="form-row"><label>Старая дата</label><input type="date" id="notif-old-date" value="${notifState.oldDate}"></div>
+      <div class="form-row"><label>Новая дата</label><input type="date" id="notif-new-date" value="${notifState.newDate}"></div>
+      <div class="form-row"><label>Причина (опционально)</label><input type="text" id="notif-reason-reschedule" value="${esc(notifState.reasonReschedule)}" placeholder="например, праздничный день"></div>
+    `;
+  }else if(type==='reminder'){
+    fieldsHtml = `<p class="muted">Сообщение будет отправлено участникам, у которых мало занятий или просрочена оплата (см. вкладку «Обзор»).</p>`;
+  }else if(type==='custom'){
+    fieldsHtml = `<div class="form-row"><label>Текст сообщения</label><textarea id="notif-custom-text" rows="4" placeholder="Введите текст...">${esc(notifState.customText)}</textarea></div>`;
+  }
+
+  return `
+    <div class="section-header"><h2>Уведомления</h2></div>
+    <div class="card">
+      <div class="notif-types">
+        ${Object.entries(NOTIF_TYPE_LABELS).map(([key,label])=>`<button class="chip${key===type?' active':''}" data-action="set-notif-type" data-type="${key}">${label}</button>`).join('')}
+      </div>
+      ${fieldsHtml}
+      <div id="notif-preview-actions"></div>
+    </div>
+    <div class="card" id="notif-recipients-card"></div>
+  `;
+}
+
+function updateNotifDynamic(){
+  const type = notifState.type;
+  const recipients = getRecipients(type);
+  const ctx = getCtxFor(type);
+  const previewCtx = type==='reminder' ? {participant:recipients[0]} : ctx;
+  const previewName = recipients[0] ? recipients[0].name : null;
+  const previewText = recipients.length ? buildMessage(type, previewCtx, previewName) : '';
+  const genericCtx = type==='reminder' ? {} : ctx;
+  lastGenericText = buildMessage(type, genericCtx, null);
+
+  const previewActionsEl = document.getElementById('notif-preview-actions');
+  if(previewActionsEl){
+    previewActionsEl.innerHTML = `
+      ${recipients.length ? `
+      <div class="notif-preview">
+        <div class="notif-preview-label">Предпросмотр (для ${esc(previewName)})</div>
+        <div class="notif-preview-text">${esc(previewText).replace(/\n/g,'<br>')}</div>
+      </div>` : ''}
+      <div class="notif-actions">
+        <button class="btn" id="notif-copy-btn" ${recipients.some(p=>p.phone) ? '' : 'disabled'}>Скопировать общий текст</button>
+      </div>
+    `;
+  }
+  const recipientsCard = document.getElementById('notif-recipients-card');
+  if(recipientsCard){
+    recipientsCard.innerHTML = `
+      <h2>Получатели${recipients.length ? ` (${recipients.length})` : ''}</h2>
+      ${recipients.length===0 ? emptyState('Сейчас некому отправлять','Нет подходящих получателей для этого типа сообщения.') : `
+      <ul class="recipients-list">
+        ${recipients.map(p=>{
+          const personalCtx = type==='reminder' ? {participant:p} : ctx;
+          const text = buildMessage(type, personalCtx, p.name);
+          const link = p.phone ? waLink(p.phone, text) : null;
+          return `<li class="recipient-row">
+            <span>${esc(p.name)}</span>
+            ${link ? `<a class="btn btn-sm btn-wa" href="${link}" target="_blank" rel="noopener">Отправить</a>` : `<span class="muted">Нет телефона</span>`}
+          </li>`;
+        }).join('')}
+      </ul>`}
+    `;
+  }
+}
+
+/* ---------- Рендер: Статистика ---------- */
+function renderStats(){
+  const months = last6Months();
+  const incomeByMonth = months.map(m=>({...m, income: incomeForMonth(m.key)}));
+  const totalIncome6 = incomeByMonth.reduce((s,m)=>s+m.income,0);
+  const totalAttendance6 = months.reduce((s,m)=>s+attendanceForMonth(m.key),0);
+  const activeThisMonth = activeParticipantsForMonth(currentMonthKey());
+  const maxIncome = Math.max(1, ...incomeByMonth.map(m=>m.income));
+  const top = topAttendance(8).filter(t=>t.count>0);
+  const maxAttend = Math.max(1, ...top.map(t=>t.count));
+
+  return `
+    <div class="cards-grid cards-grid-3">
+      <div class="stat-card bg-lime"><div class="stat-value">${money(totalIncome6)}</div><div class="stat-label">Доход за 6 месяцев</div></div>
+      <div class="stat-card bg-turquoise"><div class="stat-value">${totalAttendance6}</div><div class="stat-label">Посещений за 6 месяцев</div></div>
+      <div class="stat-card bg-pink"><div class="stat-value">${activeThisMonth}</div><div class="stat-label">Активных участников в этом месяце</div></div>
+    </div>
+    <div class="card">
+      <h2>Доход по месяцам</h2>
+      <div class="bar-chart">
+        ${incomeByMonth.map(m=>{
+          const h = Math.round((m.income/maxIncome)*100);
+          return `<div class="bar-col">
+            <div class="bar-value">${m.income ? money(m.income) : ''}</div>
+            <div class="bar" style="height:${Math.max(h,2)}%"></div>
+            <div class="bar-label">${MONTHS_SHORT[m.monthIdx]}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h2>Топ по посещаемости</h2>
+      ${top.length===0 ? emptyState('Пока нет данных','Отметьте посещения, чтобы увидеть статистику.') : `
+      <ul class="top-list">
+        ${top.map(t=>{
+          const w = Math.round((t.count/maxAttend)*100);
+          return `<li class="top-row">
+            <span class="top-name">${esc(t.p.name)}</span>
+            <div class="top-bar-track"><div class="top-bar-fill" style="width:${w}%"></div></div>
+            <span class="top-count">${t.count}</span>
+          </li>`;
+        }).join('')}
+      </ul>`}
+    </div>
+  `;
+}
+
+/* ---------- Главный рендер ---------- */
+function render(){
+  renderNav();
+  const el = document.getElementById('content');
+  switch(currentTab){
+    case 'dashboard': el.innerHTML = renderDashboard(); break;
+    case 'participants': el.innerHTML = renderParticipants(); break;
+    case 'attendance': el.innerHTML = renderAttendance(); break;
+    case 'payments': el.innerHTML = renderPayments(); break;
+    case 'notifications': el.innerHTML = renderNotifications(); updateNotifDynamic(); break;
+    case 'stats': el.innerHTML = renderStats(); break;
+  }
+}
+
+/* ---------- Глобальные обработчики событий ---------- */
+document.addEventListener('click', e=>{
+  const tabBtn = e.target.closest('[data-tab]');
+  if(tabBtn){
+    currentTab = tabBtn.dataset.tab;
+    render();
+    return;
+  }
+  if(e.target.id==='notif-copy-btn'){
+    copyGenericText();
+    return;
+  }
+  const actionEl = e.target.closest('[data-action]');
+  if(!actionEl) return;
+  const action = actionEl.dataset.action;
+  const id = actionEl.dataset.id;
+  switch(action){
+    case 'add-participant':
+      openParticipantModal(null);
+      break;
+    case 'edit-participant':
+      openParticipantModal(data.participants.find(p=>p.id===id));
+      break;
+    case 'delete-participant':
+      deleteParticipant(id);
+      break;
+    case 'record-payment':
+      openPaymentModal(id);
+      break;
+    case 'add-payment':
+      if(data.participants.length===0){
+        showToast('Сначала добавьте участников', 'error');
+        break;
+      }
+      openPaymentModal(null);
+      break;
+    case 'delete-payment':
+      deletePayment(id);
+      break;
+    case 'close-modal':
+      closeModal();
+      break;
+    case 'go-to-participants':
+      currentTab = 'participants';
+      render();
+      break;
+    case 'set-notif-type':
+      notifState.type = actionEl.dataset.type;
+      render();
+      break;
+  }
+});
+
+document.addEventListener('change', e=>{
+  if(e.target.matches('[data-action="toggle-attendance"]')){
+    toggleAttendance(e.target.dataset.id);
+  }else if(e.target.id==='attendance-date'){
+    selectedDate = e.target.value || todayISO();
+    render();
+  }else if(e.target.id==='notif-date'){
+    notifState.date = e.target.value;
+    updateNotifDynamic();
+  }else if(e.target.id==='notif-old-date'){
+    notifState.oldDate = e.target.value;
+    updateNotifDynamic();
+  }else if(e.target.id==='notif-new-date'){
+    notifState.newDate = e.target.value;
+    updateNotifDynamic();
+  }
+});
+
+document.addEventListener('input', e=>{
+  if(e.target.id==='notif-reason'){
+    notifState.reason = e.target.value;
+    updateNotifDynamic();
+  }else if(e.target.id==='notif-reason-reschedule'){
+    notifState.reasonReschedule = e.target.value;
+    updateNotifDynamic();
+  }else if(e.target.id==='notif-custom-text'){
+    notifState.customText = e.target.value;
+    updateNotifDynamic();
+  }
+});
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeModal();
+});
+
+/* ---------- Инициализация ---------- */
+(function setupLogoFallback(){
+  const img = document.getElementById('logo');
+  img.addEventListener('error', ()=>{
+    img.style.display = 'none';
+    document.getElementById('logo-fallback').style.display = 'inline-flex';
+  }, {once:true});
+})();
+
+loadData();
+</script>
+</body>
+</html>
